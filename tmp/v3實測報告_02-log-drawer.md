@@ -146,6 +146,10 @@ debounce 清空修正 01～03（2026-11-24）——任務 1（共用 hook）寫�
 
 操作紀錄（01～03）不算：當時還沒有標記規則。
 
+系統設定通知 01～06（2026-11-26）——任務 1 寫程式前用草稿跑：單一模型 3 輪＋agy 3 輪；任務 4：各 2 輪。都找到要修的問題（任務 1：儲存改用查詢結果比對公司、數字驗證與送出共用 `parseDouble`、網址 `groupId` 嚴格解析；任務 4：進入編輯時鎖住查詢結果、`mutateAsync` 失敗留在編輯中、防連點）。
+
+額度分配 01～07（2026-11-30）——任務 1、3 寫程式前用草稿各跑 3 輪（任務 3 跑滿 3 輪仍有實質問題，使用者選「照修法定案」），任務 4 共 2 輪；三個任務都找到要修的問題（任務 1：送出前比對改用 `effectiveGroupId()`、總和與送出 body 用同一組公司；任務 3：入口檢查不用共用的 `/user` 快取；任務 4：有 `onClose` 時 Esc 不關、連點「關閉」只呼叫一次）。跨模型 agy：任務 1 只跑完第 1 輪（權限設定問題，之後寫進 doubt-check v0.3.4）、任務 3 跑 3 輪、任務 4 使用者跳過。⚠️ 任務 4 的主張只涵蓋 `dialogs.tsx`，頁面層的送出流程沒有拿實際 diff 複查，由 stack-review 逐項核對並補 4 個測試。並排比對修正（05、06）只改這一頁的檔案，依 flutter-ui-compare 第 8 步不用跑 doubt-check。
+
 ### 8.2 source-driven（5 張有新框架用法的卡）
 
 條件：5 張有新框架／套件用法的卡都沒找到真問題（棄用 API、錯誤用法、文件矛盾需靠 lock 版本解決）→ 移除 requirements Step 2b 的「依版本查官方文件」與任務範本的「框架用法出處」欄，只保留 stack-review 的棄用 API 檢查。至少 1 張找到 → 保留。
@@ -159,6 +163,10 @@ debounce 清空修正 01～03（2026-11-24）——任務 1（共用 hook）寫�
 | 5 | 帳戶異動紀錄 01～07（2026-11-24） | antd 6 Modal `focusable.trap`、rc-select 停用時壓掉選單（`postOpen`）不呼叫 `onOpenChange`、`@rc-component/virtual-list` 的 `listHeight`→`maxHeight` | 🟡 出處是 lock 版本的 `node_modules` 原始碼（檔案:行號寫在註解與 doubt-check 紀錄），沒查官方文件 | 🟡 有真問題（受控 `open` 遇停用會殘留＝錯誤用法），但是 Chrome 並排比對先發現、再讀原始碼確認根因，不是 source-driven 事先擋下 | 另有 jsdom 對已停用元素 `blur()` 無效，寫成跨專案記憶 |
 
 表已滿，之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——不適用（只用 React `useState`／`useEffect`／`useRef`／`useCallback` 與既有測試寫法，沒有新框架用法）。幫助中心＋客服 01～05（2026-11-25）——新用法只有 `Element.scrollTo({ behavior: 'smooth' })`，任務文件附了 MDN 出處；沒找到真問題（smooth 不能指定時長，任務文件事先寫明接受）。
+
+系統設定通知 01～06（2026-11-26）——新用法 antd Tooltip `styles.root`，出處是 lock 版本 6.6.8 的原始碼；有沒有因此擋下真問題，當時的交接紀錄沒寫，不判斷。
+
+額度分配 01～07（2026-11-30）——新用法：`ResizeObserver`（欄數依右欄寬度）、CSS `scrollbar-gutter`、TanStack Query `refetchOnReconnect` 與 `onlineManager`（測試）。沒查官方文件、沒附出處，用 typecheck、測試與 Chrome 實測驗證。有一個真問題：TanStack Query 預設 `refetchOnReconnect: true`（全站只關了 `refetchOnWindowFocus`），網路恢復重抓後輸入不會重驗——是 stack-review 發現的，不是 source-driven 事先擋下。
 
 ### 8.3 沉澱判斷（5 張卡）
 
@@ -175,6 +183,10 @@ debounce 清空修正 01～03（2026-11-24）——任務 1（共用 hook）寫�
 bench v3（SSGS-13687）的提議也被採用，但不是實際任務，不算。
 
 表已滿，之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——提議 S-20261124-4（回顧文件檢查清單補「有搜尋框＋清空的列表頁」一條）——✅ 採用（2026-11-24，寫進回顧文件 4.6）。幫助中心＋客服 01～05（2026-11-25）——提議 S-20261125-1（專案記憶〈React+Next 改寫方向〉更新已完成頁面與下一步）——✅ 採用（2026-11-25）；flutter-ui-compare v0.1.7（KNOWN-CAUSES 補 2 條）是比對後使用者指示寫入，非 Step 7 提議。
+
+系統設定通知 01～06（2026-11-26）——提議 S-20261126-1（跨專案記憶〈比對 Flutter Web 畫面〉補「兩個分頁要同帳號」）——✅ 採用；S-20261126-2（推薦紀錄公升數 `formatDartDouble` 帶 `.0`，要先實測再修）——使用者還沒回答。
+
+額度分配 01～07（2026-11-30）——提議 S-20261130-1（flutter-ui-compare KNOWN-CAUSES 補 6 條：`Align` 在高度不限的捲動區不置中、`Container(width:)` 會被縮窄、`FaIcon` 高＝字型行高 1.043×size、常駐捲軸佔寬、`<button>` 預設 padding、固定高 flex column 等比壓扁）、S-20261130-2（flutter-ui-compare 畫面清單加「側選單收起」）——✅ 兩個都採用（2026-11-30）。專案記憶〈React+Next 改寫方向〉與回顧文件第 18 節是 doc-update 例行更新，非 Step 7 提議。
 
 ### 8.4 常見藉口表（5 張卡；requirements、stack-review、doc-update、doubt-check 四張表）
 
@@ -195,3 +207,7 @@ bench v3（SSGS-13687）的提議也被採用，但不是實際任務，不算�
 **判斷（2026-11-24，表滿 5 張）**：doubt-check「等最後 stack-review 再一起看」有 3 張（#1、#4、#5）做出，超過 2 張 → 表擋不住。使用者決定改成強制步驟：flutter-ui-compare v0.1.6 第 8 步「修正動到共用元件／全站樣式時 commit 前先跑 doubt-check」；doubt-check v0.3.3 常見藉口補「改動才幾行，先寫完再審」。沒有在 stack-review 加時機檢查（事後檢查擋不住；spec 審查 (e) 已會抓「複查後程式又改過」）。原條目「等最後 stack-review 再一起看」依條件應移除，**使用者決定保留**（與新增的「改動才幾行，先寫完再審」講的是不同情境）。其他條目 5 張都沒有人做出、也沒被引用。
 
 之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——沒有做出表上明列的行為：doubt-check 在寫程式前用草稿跑；stack-review 有 fetch（落後 origin/main 4 個 Flutter commit，長期 POC 分支不合併，照使用者指定範圍）；doc-update 手動驗證是使用者實測通過後才打勾。幫助中心＋客服 01～05（2026-11-25）——沒有做出表上明列的行為：stack-review 有 fetch（分支沒有上游，照使用者指定範圍 `999bc727..HEAD`）；doc-update 沒在瀏覽器點的外連項目保留未勾並寫原因。
+
+系統設定通知 01～06（2026-11-26）——交接紀錄只寫「先改共用元件才回報」（`FlutterTooltip` 加 `maxWidth` 是先改、doubt-check 才確認既有呼叫點等價），沒寫對應哪張表的哪一條，不判斷。
+
+額度分配 01～07（2026-11-30）——🟡 有 1 條近似：doubt-check「等最後 stack-review 再一起看」的變形——任務 4 照標記在寫程式前複查，但主張只寫 `dialogs.tsx`，頁面層的送出流程寫完沒有複查，到 stack-review 才核對（同發票申請 #4 的情況）。其餘沒有：stack-review 有 fetch（落後 origin/main 6 個 Flutter commit，與 `next/` 不重疊，照指定範圍）；doc-update 沒驗到的三項（權限擋頁、搜尋、成功流程）保留未勾並寫原因；doc-update 第一次找本追蹤表又沒往子資料夾找（同帳戶異動紀錄 #5），使用者指出位置才找到。
