@@ -150,6 +150,12 @@ debounce 清空修正 01～03（2026-11-24）——任務 1（共用 hook）寫�
 
 額度分配 01～07（2026-11-30）——任務 1、3 寫程式前用草稿各跑 3 輪（任務 3 跑滿 3 輪仍有實質問題，使用者選「照修法定案」），任務 4 共 2 輪；三個任務都找到要修的問題（任務 1：送出前比對改用 `effectiveGroupId()`、總和與送出 body 用同一組公司；任務 3：入口檢查不用共用的 `/user` 快取；任務 4：有 `onClose` 時 Esc 不關、連點「關閉」只呼叫一次）。跨模型 agy：任務 1 只跑完第 1 輪（權限設定問題，之後寫進 doubt-check v0.3.4）、任務 3 跑 3 輪、任務 4 使用者跳過。⚠️ 任務 4 的主張只涵蓋 `dialogs.tsx`，頁面層的送出流程沒有拿實際 diff 複查，由 stack-review 逐項核對並補 4 個測試。並排比對修正（05、06）只改這一頁的檔案，依 flutter-ui-compare 第 8 步不用跑 doubt-check。
 
+SSGS-14696 日期區間行為統一（2026-11-30，Flutter）——任務 1（共用 `DateRangeSelector`）、任務 2（7 頁 initState）照標記在寫程式前用草稿跑，各 2 輪（任務 2 第 2 輪審實際 diff）。都找到要修的問題：任務 1 原草稿在 `onClose` 清暫存，但 `MenuItemButton` 先同步關選單、下一幀才呼叫 `onPressed`，按確定會永遠送舊區間；任務 2 發票／工單進頁用 `isClear: false`，換掉日期後沿用快取頁次，`getAllList()` 會混入舊日期區間的批次。跨模型使用者跳過。
+
+SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01，Flutter）——任務 3（共用 `_RangeCalendarPicker`）照標記在寫程式前用草稿跑，單一模型 1 輪。找到要修的問題：灰格 `GestureDetector` 預設 `deferToChild`，停用格 decoration 是 null，只有文字接得到點擊（改 `HitTestBehavior.opaque`，staging 實測點空白處會 toast）；另修 `onDisplayedMonthChanged` 每次換月都重建外層、補 `mounted`。跨模型使用者跳過。
+
+發票列表 01～07（2026-12-01，React 發票卡 1；任務 1～3 用 herdr 三個窗格平行）——任務 1、3 有標記，都照標記觸發。任務 1 寫程式前 1 輪，找到要修的：PDF 404 原草稿要求 `message` 是字串（nginx 之類的 404 會什麼提示都沒有）→ 改照 Flutter 只看狀態碼，`downloadFile` 型別改判別聯集。任務 3 第 1 輪有跑，後來被誤判成沒跑，使用者要求 commit 後補跑第 2 輪，找到 `SLSelect` 多選欄位可以打字、而且篩的是 value → 修（`6226ff01`）。跨模型使用者都跳過。並排比對修正（06）只改這一頁的檔案，不用跑。
+
 ### 8.2 source-driven（5 張有新框架用法的卡）
 
 條件：5 張有新框架／套件用法的卡都沒找到真問題（棄用 API、錯誤用法、文件矛盾需靠 lock 版本解決）→ 移除 requirements Step 2b 的「依版本查官方文件」與任務範本的「框架用法出處」欄，只保留 stack-review 的棄用 API 檢查。至少 1 張找到 → 保留。
@@ -167,6 +173,12 @@ debounce 清空修正 01～03（2026-11-24）——任務 1（共用 hook）寫�
 系統設定通知 01～06（2026-11-26）——新用法 antd Tooltip `styles.root`，出處是 lock 版本 6.6.8 的原始碼；有沒有因此擋下真問題，當時的交接紀錄沒寫，不判斷。
 
 額度分配 01～07（2026-11-30）——新用法：`ResizeObserver`（欄數依右欄寬度）、CSS `scrollbar-gutter`、TanStack Query `refetchOnReconnect` 與 `onlineManager`（測試）。沒查官方文件、沒附出處，用 typecheck、測試與 Chrome 實測驗證。有一個真問題：TanStack Query 預設 `refetchOnReconnect: true`（全站只關了 `refetchOnWindowFocus`），網路恢復重抓後輸入不會重驗——是 stack-review 發現的，不是 source-driven 事先擋下。
+
+SSGS-14696 日期區間行為統一（2026-11-30，Flutter）——新用法：`MenuAnchor`／`MenuItemButton` 的 `onClose`／`onPressed` 時序、`visibility_detector` 0.2.2 的回呼時序。任務文件寫「MenuAnchor 關閉時丟棄 State：未驗證（依訓練資料），以實測為準」，並附 `closeOnActivate` 的 Flutter API 網址。有真問題（`onClose` 先於 `onPressed`），但是 doubt-check reviewer 讀 Flutter 3.38 SDK 原始碼（`menu_anchor.dart:992-1003`）找到的，不是 source-driven 事先擋下；「關閉時丟棄 State」則由 staging 實測確認。
+
+SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01，Flutter）——新用法：`calendar_date_picker2` 1.1.9 的 `selectableMonthPredicate`／`selectableYearPredicate`／`monthBuilder`／`yearBuilder`／`onDisplayedMonthChanged`／`getLocaleShortMonthFormat`。任務文件附 pub-cache 原始碼行號與 pub.dev 版本頁（`pubspec.lock` 鎖 1.1.9）。沒找到真問題；套件在 `firstDate.year == lastDate.year` 時月份範圍判斷有 bug，是 doubt-check reviewer 讀原始碼找到、判為接受。
+
+發票列表 01～07（2026-12-01）——不適用：任務文件「框架用法」寫明沒有新用法；實作只用既有寫法（antd Modal `destroyOnHidden`／`mask`／`keyboard`、CSS mask 上色、TanStack Query `placeholderData`，前幾頁都用過），沒有附出處的需要；stack-review 也沒找到框架用法問題。
 
 ### 8.3 沉澱判斷（5 張卡）
 
@@ -187,6 +199,12 @@ bench v3（SSGS-13687）的提議也被採用，但不是實際任務，不算�
 系統設定通知 01～06（2026-11-26）——提議 S-20261126-1（跨專案記憶〈比對 Flutter Web 畫面〉補「兩個分頁要同帳號」）——✅ 採用；S-20261126-2（推薦紀錄公升數 `formatDartDouble` 帶 `.0`，要先實測再修）——使用者還沒回答。
 
 額度分配 01～07（2026-11-30）——提議 S-20261130-1（flutter-ui-compare KNOWN-CAUSES 補 6 條：`Align` 在高度不限的捲動區不置中、`Container(width:)` 會被縮窄、`FaIcon` 高＝字型行高 1.043×size、常駐捲軸佔寬、`<button>` 預設 padding、固定高 flex column 等比壓扁）、S-20261130-2（flutter-ui-compare 畫面清單加「側選單收起」）——✅ 兩個都採用（2026-11-30）。專案記憶〈React+Next 改寫方向〉與回顧文件第 18 節是 doc-update 例行更新，非 Step 7 提議。
+
+SSGS-14696 日期區間行為統一（2026-11-30）——提議 S-20261130-3（跨專案記憶：Flutter `MenuItemButton` 先關選單觸發 `onClose`、下一幀才呼叫 `onPressed`）——✅ 採用（2026-11-30，`~/.agents/memory/shared/flutter-menuitembutton-onpressed-timing.md`）。`AGENTS.md` 1.12／`list-page-header.md`「日期區間欄位」規則與 `claude-troubleshooting.md` 兩條是使用者在 stack-review 前指示寫入，非 Step 7 提議。
+
+SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01）——本次無需沉澱，無提議（套件掛勾用法與「不可傳 `displayedMonthDate`」等前提已寫在程式註解，月份／年份判斷有 13 個單元測試）。
+
+發票列表 01～07（2026-12-01）——提議 S-20261201-1（flutter-ui-compare KNOWN-CAUSES 補 3 條：block 版面相鄰 margin 合併而 Flutter Column 相加、M3 FilledButton 在桌面 VisualDensity.compact 最小寬 56、18px 標題在 Flutter 是 26 高的行盒）、S-20261201-2（專案記憶：本專案不要開 git worktree／herdr worktree，AI 文件不在版控）——✅ 兩個都採用（2026-12-01；flutter-ui-compare v0.1.9、專案記憶〈不要開 worktree〉）。另：專案記憶〈React 表格不照 Flutter 截字／裁切〉是比對時使用者指示寫入，非 Step 7 提議。
 
 ### 8.4 常見藉口表（5 張卡；requirements、stack-review、doc-update、doubt-check 四張表）
 
@@ -211,3 +229,9 @@ bench v3（SSGS-13687）的提議也被採用，但不是實際任務，不算�
 系統設定通知 01～06（2026-11-26）——交接紀錄只寫「先改共用元件才回報」（`FlutterTooltip` 加 `maxWidth` 是先改、doubt-check 才確認既有呼叫點等價），沒寫對應哪張表的哪一條，不判斷。
 
 額度分配 01～07（2026-11-30）——🟡 有 1 條近似：doubt-check「等最後 stack-review 再一起看」的變形——任務 4 照標記在寫程式前複查，但主張只寫 `dialogs.tsx`，頁面層的送出流程寫完沒有複查，到 stack-review 才核對（同發票申請 #4 的情況）。其餘沒有：stack-review 有 fetch（落後 origin/main 6 個 Flutter commit，與 `next/` 不重疊，照指定範圍）；doc-update 沒驗到的三項（權限擋頁、搜尋、成功流程）保留未勾並寫原因；doc-update 第一次找本追蹤表又沒往子資料夾找（同帳戶異動紀錄 #5），使用者指出位置才找到。
+
+SSGS-14696 日期區間行為統一（2026-11-30）——🟡 有 1 條近似：doubt-check「使用者上次同意用 Codex，這次也直接跑」的反向版——任務 2 的跨模型詢問沒有重新問，而是寫「沿用任務 1 的決定跳過」，使用者事後確認跳過（沒有呼叫外部 CLI）。其餘沒有：doubt-check 兩個任務都在寫程式前用草稿跑；stack-review 有 fetch（沒有落後 origin/main）；doc-update 沒驗到的 3 項（其他篩選保留、報表 tab 共用日期、清空按鈕）保留未勾並寫原因；本追蹤表第一次就用 `find` 往子資料夾找到。
+
+SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01）——沒有做出表上明列的行為：doubt-check 在寫程式前用草稿跑、第 1 輪後有問跨模型；stack-review 有 fetch（沒有落後 origin/main）；doc-update 手動驗證清單全部在 staging 實測過才打勾（箭頭翻到整月反灰的路徑沒測，寫在實際實作備註）；本追蹤表第一次就找到。
+
+發票列表 01～07（2026-12-01）——沒有做出表上明列的行為：stack-review 有 fetch（分支刻意不合 main，照指定範圍 `9fe9f1f7..HEAD`），兩個審查分開列、發現逐項對照程式（公司清單一項自己讀 Flutter 原始碼確認）；doc-update 沒在 staging 實測的驗證項保留未勾並寫原因；追蹤檔用 `find` 找到。
