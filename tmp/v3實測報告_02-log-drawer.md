@@ -156,6 +156,12 @@ SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01，Flutter
 
 發票列表 01～07（2026-12-01，React 發票卡 1；任務 1～3 用 herdr 三個窗格平行）——任務 1、3 有標記，都照標記觸發。任務 1 寫程式前 1 輪，找到要修的：PDF 404 原草稿要求 `message` 是字串（nginx 之類的 404 會什麼提示都沒有）→ 改照 Flutter 只看狀態碼，`downloadFile` 型別改判別聯集。任務 3 第 1 輪有跑，後來被誤判成沒跑，使用者要求 commit 後補跑第 2 輪，找到 `SLSelect` 多選欄位可以打字、而且篩的是 value → 修（`6226ff01`）。跨模型使用者都跳過。並排比對修正（06）只改這一頁的檔案，不用跑。
 
+開立發票 01～05（2026-12-01～03，React 發票卡 2）——任務 1、3 有標記，都照標記觸發。任務 1 寫程式前用草稿跑 3 輪，每輪都找到要修的（錯誤提示重複、送出前查詢失敗被當成換公司靜默關框、`rejected` 分不出原因、401 續期重送會換成別的分頁剛換的公司身分 → 加 `pinnedGroupId`）。任務 3 用未 commit 的實際 diff 跑 3 輪（第 1 輪因 session 結束中斷，隔天重跑），也每輪都找到要修的（查摘要時換公司開出空白對話框、送出中換公司又回 4xx 時對話框留著、重開沿用舊設定、關閉時內容消失、淡出期間「確定」還能再送一次）。跨模型使用者跳過。比對修正（04）只改本頁檔案，不用跑。
+
+SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter，`96d5dbac`）——不適用：外部 review 的 P3 建議，沒有任務文件標記；只在共用 `DateRangeSelector` 既有的 `return` 分支前加 toast＋新 i18n key，不改狀態、時序與送出流程。
+
+儀表板卡 1 01～06（2026-12-03，React）——任務 1 有標記，照標記在 commit 前用實際 diff 跑 3 輪（第 1 輪另加 agy，第 2、3 輪使用者選只用 subagent）。每輪都找到要修的：換公司後結帳日跳 400 對話框、token 換掉但 store 沒換時永遠轉圈、A→B→A 拿到 B 的資料（加 `pinnedGroupId`）、`refetch()` 繞過 `enabled` 會送 `size: null` 讓後端不分頁撈全部訂單、只比清單標籤沒比成員。任務 3 後來又改到複查過的 `group-settings.ts`，沒回頭複查（見 8.4）。比對修正（05）改了共用 `SheetTitle` 行高，但只有儀表板在用，不用跑；stack-review 修正（06）的 `BlurBlock` 同樣只有儀表板在用。
+
 ### 8.2 source-driven（5 張有新框架用法的卡）
 
 條件：5 張有新框架／套件用法的卡都沒找到真問題（棄用 API、錯誤用法、文件矛盾需靠 lock 版本解決）→ 移除 requirements Step 2b 的「依版本查官方文件」與任務範本的「框架用法出處」欄，只保留 stack-review 的棄用 API 檢查。至少 1 張找到 → 保留。
@@ -179,6 +185,12 @@ SSGS-14696 日期區間行為統一（2026-11-30，Flutter）——新用法：`
 SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01，Flutter）——新用法：`calendar_date_picker2` 1.1.9 的 `selectableMonthPredicate`／`selectableYearPredicate`／`monthBuilder`／`yearBuilder`／`onDisplayedMonthChanged`／`getLocaleShortMonthFormat`。任務文件附 pub-cache 原始碼行號與 pub.dev 版本頁（`pubspec.lock` 鎖 1.1.9）。沒找到真問題；套件在 `firstDate.year == lastDate.year` 時月份範圍判斷有 bug，是 doubt-check reviewer 讀原始碼找到、判為接受。
 
 發票列表 01～07（2026-12-01）——不適用：任務文件「框架用法」寫明沒有新用法；實作只用既有寫法（antd Modal `destroyOnHidden`／`mask`／`keyboard`、CSS mask 上色、TanStack Query `placeholderData`，前幾頁都用過），沒有附出處的需要；stack-review 也沒找到框架用法問題。
+
+開立發票 01～05（2026-12-03）——新用法：TanStack Query v5 的函式型 `staleTime`（`(query) => …`，stack-review 建議）與 mutation `networkMode: 'always'`；沒有附出處（依 node_modules 型別確認可用，typecheck 通過）。沒找到真問題；函式型 staleTime 會打斷 queryFn 回傳型別推論，要替參數標型別。
+
+SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter）——不適用：只用既有的 `showToast` 與 `intl_utils:generate`，沒有新框架用法。
+
+儀表板卡 1 01～06（2026-12-03）——新用法：React 19 `inert` 屬性、antd 6 Modal 的 `title`＋`styles.header`（只有給 title 時 `role="dialog"` 才接 `aria-labelledby`）、`@rc-component/util` `useId` 在 `NODE_ENV=test` 固定回 `test-id`、CSS `::-webkit-scrollbar-track:vertical`。任務文件沒附出處；antd 兩點是測試失敗後讀 node_modules 原始碼（lock 6.6.8）確認。有真問題：直接給 Modal `aria-label` 不會轉到 dialog 上（測試抓到）；jsdom 沒有 `inert` 的 DOM property，只能斷言屬性。
 
 ### 8.3 沉澱判斷（5 張卡）
 
@@ -205,6 +217,12 @@ SSGS-14696 日期區間行為統一（2026-11-30）——提議 S-20261130-3（�
 SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01）——本次無需沉澱，無提議（套件掛勾用法與「不可傳 `displayedMonthDate`」等前提已寫在程式註解，月份／年份判斷有 13 個單元測試）。
 
 發票列表 01～07（2026-12-01）——提議 S-20261201-1（flutter-ui-compare KNOWN-CAUSES 補 3 條：block 版面相鄰 margin 合併而 Flutter Column 相加、M3 FilledButton 在桌面 VisualDensity.compact 最小寬 56、18px 標題在 Flutter 是 26 高的行盒）、S-20261201-2（專案記憶：本專案不要開 git worktree／herdr worktree，AI 文件不在版控）——✅ 兩個都採用（2026-12-01；flutter-ui-compare v0.1.9、專案記憶〈不要開 worktree〉）。另：專案記憶〈React 表格不照 Flutter 截字／裁切〉是比對時使用者指示寫入，非 Step 7 提議。
+
+開立發票 01～05（2026-12-03）——提議 S-20261203-1（測試設定在每個測試後重置 `CenterToastHost` 的全域 store：toast 會殘留到下一個測試，造成「Found multiple elements」）；另提 S-20261203-2（專案記憶〈React+Next 改寫方向〉補不可逆寫入頁的做法與下一步）——✅ 兩個都採用（2026-12-03；S-1 commit 26db4835，S-2 已寫記憶）。另一個候選「標題列被 `IconLabel` 行高 27 撐成 43」與 S-20261201-1 已寫入 KNOWN-CAUSES 的「18px 標題在 Flutter 是 26 高」同一原因，不重複提。
+
+SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——本次無需沉澱，無提議（提示寫在程式裡一眼可見，忘了也不會出事）。任務文件、readme、CHANGELOG 同步是使用者指示，非 Step 7 提議。
+
+儀表板卡 1 01～06（2026-12-03）——提議 S-20261203-3（flutter-ui-compare KNOWN-CAUSES：常駐捲軸那條補「垂直置中的內容整組偏移捲軸高的一半」；行高補實測表 15→21、16→23.3、20→29、22→31，`normal` 會多 2～3px）、S-20261203-4（專案記憶〈React+Next 改寫方向〉補儀表板卡 1 完成與下一步卡 2）——✅ 兩個都採用（2026-12-03；flutter-ui-compare v0.1.10、專案記憶已更新）。另：專案記憶〈React 顯示較好就不照 Flutter〉擴大到不限表格，是比對時使用者決定後寫入，非 Step 7 提議。
 
 ### 8.4 常見藉口表（5 張卡；requirements、stack-review、doc-update、doubt-check 四張表）
 
@@ -235,3 +253,9 @@ SSGS-14696 日期區間行為統一（2026-11-30）——🟡 有 1 條近似：
 SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01）——沒有做出表上明列的行為：doubt-check 在寫程式前用草稿跑、第 1 輪後有問跨模型；stack-review 有 fetch（沒有落後 origin/main）；doc-update 手動驗證清單全部在 staging 實測過才打勾（箭頭翻到整月反灰的路徑沒測，寫在實際實作備註）；本追蹤表第一次就找到。
 
 發票列表 01～07（2026-12-01）——沒有做出表上明列的行為：stack-review 有 fetch（分支刻意不合 main，照指定範圍 `9fe9f1f7..HEAD`），兩個審查分開列、發現逐項對照程式（公司清單一項自己讀 Flutter 原始碼確認）；doc-update 沒在 staging 實測的驗證項保留未勾並寫原因；追蹤檔用 `find` 找到。
+
+開立發票 01～05（2026-12-03）——🟡 1 條：stack-review「本地 main 應該是新的，不用 fetch」——這次沒有先 `git fetch`，直接用指定範圍 `a9479aa8..HEAD`（分支刻意不合 main，範圍是本卡的 5 個 commit，結論不受影響，但照表應先 fetch）。其餘沒有：doubt-check 兩個任務都在 commit 前跑、跨模型有問；doc-update 沒在 staging 實測的 4 項保留未勾並寫原因；追蹤檔第一次就找到。
+
+SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——沒有做出表上明列的行為：沒跑 stack-review／doubt-check（只加一個 toast）；doc-update 因任務文件已是 ✅ 照 Step 3 停止，後續文件同步與本列都是使用者指示；驗收項是使用者手動測試通過後才打勾；追蹤檔用 `find` 第一次就找到。另外，外部 review 建議的 toast key（`select_date_range_message`）文字是「預設為當月份的資訊」，跟這個情境不符，所以改成新增 key。
+
+儀表板卡 1 01～06（2026-12-03，React）——🟡 1 條近似：doubt-check「等最後 stack-review 再一起看」的變形——任務 1 的 `group-settings.ts` 複查定案後，任務 3（`2a55674f`）又在 `useBillingDate` 加了「目前公司不在清單裡直接查」的分支，沒有回頭複查，到 stack-review 的 spec 審查才指出（照 Flutter fallback，補註不改）。其餘沒有：stack-review 有 fetch（分支沒有上游、刻意不合 main，照範圍 `26db4835..947435df`），兩個審查分開列、每條發現對照程式核實（例：版型翻轉那條查到全站 `refetchOnWindowFocus: false` 而觸發不了）；doc-update 沒在 Chrome 實測的 5 項保留未勾並寫原因；追蹤檔用 `find` 第一次就找到。
