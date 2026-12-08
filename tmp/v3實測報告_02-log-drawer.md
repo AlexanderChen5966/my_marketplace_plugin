@@ -138,7 +138,7 @@ stack-review 的 spec 審查第 (e) 項（檢查 doubt-check 紀錄）這次有�
 | 2 | 推薦紀錄明細 01～06（2026-11-19） | 任務 5：主框架切換公司時明細頁回列表 | ✅ 寫程式前用草稿跑，3 輪後交使用者決定 1 項 | ✅ 3 輪都有：切換公司時會用新公司身分查舊公司被推薦公司的明細；畫面層 `enabled` 擋不住 `refetch`／`resetQueries`；比對與明細是兩支 request 有空窗。**設計因此從主框架改到 API 層** | 跨模型使用者跳過。requirements 寫任務文件時判斷「網址參數不是新風險」，被 doubt-check 推翻——該標的其實是任務 2（D1），不只任務 5 |
 | 3 | 發票申請 01～07（2026-11-20） | 任務 1：詳情／回覆先用 `GET /tickets/{id}` 驗證公司；任務 4：頁面層 | 🟡 任務 1 寫程式前用草稿跑 2 輪；任務 4 的第 3 輪是頁面寫完、commit 前才審 | ✅ 3 輪都有：回來的 `groupId` 要再比（store 與實際 header 可能不一致）；結案的單回覆會 500 英文訊息→送出前檢查 PENDING；快取裡一時的 rejected 會誤導回列表；`isPending` 擋不住同 tick 連按 | 跨模型使用者跳過。**本表 3 張都找到要修的問題 → 依條件保留 doubt-check**（使用者 2026-11-20 確認保留） |
 
-表已滿、已決定保留。之後的卡仍記錄供參考：帳戶異動紀錄 01～07（2026-11-24）——任務 3 寫程式前用草稿跑 2 輪，找到 `clearCategory` 沒固定來源（會送出後端 400 的組合）、混合下拉產品類別 `OTHER` 與項目 `OTHER` 值衝突；任務 2 是程式寫好才審（1 輪），補了測試與型別；stack-review 後補跑 1 輪（共用元件預設行為改動），找到「項目」三種下拉缺 `key`。跨模型使用者都跳過。
+表已滿、已決定保留。之後的卡仍記錄供參考：帳戶異動紀錄 01～07（2026-11-24）——任務 3 寫程式前用草稿跑 2 輪，找到 `clearCategory` 沒固定來源（會送出後端 400 的組合）、混合下拉產品類別 `OTHER` 與項目 `OTHER` 值衝突；任務 2 是程式寫好才審（1 輪），補了測試與型別；stack-review 後補跑 1 輪（共用元件預設行為改動），找到「項目」三種下拉缺 `key`。跨模型使用者都跳過。 司機列表卡 1 01～07（2026-12-08）——任務 1 標記，寫程式前用草稿跑 2 輪：第 1 輪找到未付費選專職司機會露出共享群組資料、沒有頁碼退回、等公司解析的 enabled 可能一直轉圈、任務文件的狀態排序說法錯（實為 MySQL ENUM 宣告順序）；第 2 輪找到自己加的「換公司重置篩選」會在 React 換公司時誤清條件（拿掉）、頁碼退回要排除 placeholder。跨模型使用者跳過。
 
 debounce 清空修正 01～03（2026-11-24）——任務 1（共用 hook）寫程式前用草稿跑 1 輪，找到要修的問題：`reset` 的型別會把函式當 updater、「誤套」測試計畫測不到回第 1 頁、reset 的前提沒寫；前提這項當時選「寫註解」，stack-review 再次指出後改成 reset 自己取消計時器（`999bc727`）。跨模型使用者跳過。
 
@@ -162,6 +162,8 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter，`96d5dbac`
 
 儀表板卡 1 01～06（2026-12-03，React）——任務 1 有標記，照標記在 commit 前用實際 diff 跑 3 輪（第 1 輪另加 agy，第 2、3 輪使用者選只用 subagent）。每輪都找到要修的：換公司後結帳日跳 400 對話框、token 換掉但 store 沒換時永遠轉圈、A→B→A 拿到 B 的資料（加 `pinnedGroupId`）、`refetch()` 繞過 `enabled` 會送 `size: null` 讓後端不分頁撈全部訂單、只比清單標籤沒比成員。任務 3 後來又改到複查過的 `group-settings.ts`，沒回頭複查（見 8.4）。比對修正（05）改了共用 `SheetTitle` 行高，但只有儀表板在用，不用跑；stack-review 修正（06）的 `BlurBlock` 同樣只有儀表板在用。
 
+儀表板卡 2 01～06（2026-12-03～08，React）——任務 1、任務 4、D9 有標記，三個都照標記在寫程式前用草稿跑（任務 1、4 各 2 輪、D9 1 輪；跨模型使用者三次都跳過）。都找到要修的：任務 1——過期請求失敗會跳全域錯誤對話框（改傳 `signal`，有紅綠測試）、5 分鐘內切回舊條件先顯示舊快取（`gcTime: 0`）；任務 4——切換公司退回儀表板用 `router.replace` 會和頁面自己的回列表導頁互搶（改整頁 replace）、根路徑寫死；D9——判斷用點選當下的 pathname（等待途中換頁會判斷錯）、3 個舊測試假性通過。
+
 ### 8.2 source-driven（5 張有新框架用法的卡）
 
 條件：5 張有新框架／套件用法的卡都沒找到真問題（棄用 API、錯誤用法、文件矛盾需靠 lock 版本解決）→ 移除 requirements Step 2b 的「依版本查官方文件」與任務範本的「框架用法出處」欄，只保留 stack-review 的棄用 API 檢查。至少 1 張找到 → 保留。
@@ -174,7 +176,7 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter，`96d5dbac`
 | 4 | 發票申請 01～07 | TanStack `queryFn` 的 `queryKey` 參數、`mutate` 的 per-call `onSettled`、antd `Input.TextArea` `autoSize`、`Object.hasOwn` | ❌ 任務文件沒有框架用法出處欄，實作時也沒查官方文件 | ❌ | 「`useIsMutating`／`isPending` 經 `notifyManager` 延後通知」是 doubt-check reviewer 讀套件原始碼找到的，不是 source-driven |
 | 5 | 帳戶異動紀錄 01～07（2026-11-24） | antd 6 Modal `focusable.trap`、rc-select 停用時壓掉選單（`postOpen`）不呼叫 `onOpenChange`、`@rc-component/virtual-list` 的 `listHeight`→`maxHeight` | 🟡 出處是 lock 版本的 `node_modules` 原始碼（檔案:行號寫在註解與 doubt-check 紀錄），沒查官方文件 | 🟡 有真問題（受控 `open` 遇停用會殘留＝錯誤用法），但是 Chrome 並排比對先發現、再讀原始碼確認根因，不是 source-driven 事先擋下 | 另有 jsdom 對已停用元素 `blur()` 無效，寫成跨專案記憶 |
 
-表已滿，之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——不適用（只用 React `useState`／`useEffect`／`useRef`／`useCallback` 與既有測試寫法，沒有新框架用法）。幫助中心＋客服 01～05（2026-11-25）——新用法只有 `Element.scrollTo({ behavior: 'smooth' })`，任務文件附了 MDN 出處；沒找到真問題（smooth 不能指定時長，任務文件事先寫明接受）。
+表已滿，之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——不適用（只用 React `useState`／`useEffect`／`useRef`／`useCallback` 與既有測試寫法，沒有新框架用法）。幫助中心＋客服 01～05（2026-11-25）——新用法只有 `Element.scrollTo({ behavior: 'smooth' })`，任務文件附了 MDN 出處；沒找到真問題（smooth 不能指定時長，任務文件事先寫明接受）。 司機列表卡 1 01～07（2026-12-08）——不適用（TanStack Query、antd Dropdown `popupRender` 都是既有頁面用過的寫法；Flutter 預設值讀 Flutter SDK `menu_anchor.dart` 原始碼並以 staging 實測為準，發現原始碼推的選單上下內距 8 與實測 0 不符，以實測修）。
 
 系統設定通知 01～06（2026-11-26）——新用法 antd Tooltip `styles.root`，出處是 lock 版本 6.6.8 的原始碼；有沒有因此擋下真問題，當時的交接紀錄沒寫，不判斷。
 
@@ -192,6 +194,8 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter）——不�
 
 儀表板卡 1 01～06（2026-12-03）——新用法：React 19 `inert` 屬性、antd 6 Modal 的 `title`＋`styles.header`（只有給 title 時 `role="dialog"` 才接 `aria-labelledby`）、`@rc-component/util` `useId` 在 `NODE_ENV=test` 固定回 `test-id`、CSS `::-webkit-scrollbar-track:vertical`。任務文件沒附出處；antd 兩點是測試失敗後讀 node_modules 原始碼（lock 6.6.8）確認。有真問題：直接給 Modal `aria-label` 不會轉到 dialog 上（測試抓到）；jsdom 沒有 `inert` 的 DOM property，只能斷言屬性。
 
+儀表板卡 2 01～06（2026-12-03～08）——新用法：recharts 3.11.3（`Pie` 的 `shape`、`Bar` 的 `activeBar`／`onMouseEnter`、`CartesianGrid` 的 `horizontalValues`／`verticalPoints`、`XAxis` `padding`）、TanStack Query `gcTime`／`signal` 取消語意。任務文件 D1 有附 recharts 官網；其餘讀 node_modules 原始碼確認（query-core `query.js` 的 revert 取消在 onError 前丟出、recharts `Pie.js` 事件掛在外層 g）。有真問題：recharts `onMouseEnter` 給的 `y` 不是柱頂（Chrome 實測七月柱給 76）、貼近上緣的 Y 軸刻度會被往下推；jsdom 不跑 recharts 動畫影格。另外 fl_chart 的刻度／格線演算法讀 pub cache 原始碼（0.69.2）照抄。
+
 ### 8.3 沉澱判斷（5 張卡）
 
 條件：連續 5 張卡的 doc-update Step 7 都是「無需沉澱」，或提議都被使用者否決 → 移除 Step 7（沉澱改回由使用者主動提出）。至少 1 張提議被採用 → 保留。
@@ -206,7 +210,7 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter）——不�
 
 bench v3（SSGS-13687）的提議也被採用，但不是實際任務，不算。
 
-表已滿，之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——提議 S-20261124-4（回顧文件檢查清單補「有搜尋框＋清空的列表頁」一條）——✅ 採用（2026-11-24，寫進回顧文件 4.6）。幫助中心＋客服 01～05（2026-11-25）——提議 S-20261125-1（專案記憶〈React+Next 改寫方向〉更新已完成頁面與下一步）——✅ 採用（2026-11-25）；flutter-ui-compare v0.1.7（KNOWN-CAUSES 補 2 條）是比對後使用者指示寫入，非 Step 7 提議。
+表已滿，之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——提議 S-20261124-4（回顧文件檢查清單補「有搜尋框＋清空的列表頁」一條）——✅ 採用（2026-11-24，寫進回顧文件 4.6）。幫助中心＋客服 01～05（2026-11-25）——提議 S-20261125-1（專案記憶〈React+Next 改寫方向〉更新已完成頁面與下一步）——✅ 採用（2026-11-25）；flutter-ui-compare v0.1.7（KNOWN-CAUSES 補 2 條）是比對後使用者指示寫入，非 Step 7 提議。 司機列表卡 1 01～07（2026-12-08）——提議 S-20261208-3（flutter-ui-compare KNOWN-CAUSES 補「M3 選單：MenuItemButton 桌面多 8px 內距、MenuAnchor 面板上下實測 0」）、S-20261208-4（專案記憶〈React+Next 改寫方向〉更新司機卡 1 完成與下一步）——待使用者回應。
 
 系統設定通知 01～06（2026-11-26）——提議 S-20261126-1（跨專案記憶〈比對 Flutter Web 畫面〉補「兩個分頁要同帳號」）——✅ 採用；S-20261126-2（推薦紀錄公升數 `formatDartDouble` 帶 `.0`，要先實測再修）——使用者還沒回答。
 
@@ -223,6 +227,8 @@ SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01）——�
 SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——本次無需沉澱，無提議（提示寫在程式裡一眼可見，忘了也不會出事）。任務文件、readme、CHANGELOG 同步是使用者指示，非 Step 7 提議。
 
 儀表板卡 1 01～06（2026-12-03）——提議 S-20261203-3（flutter-ui-compare KNOWN-CAUSES：常駐捲軸那條補「垂直置中的內容整組偏移捲軸高的一半」；行高補實測表 15→21、16→23.3、20→29、22→31，`normal` 會多 2～3px）、S-20261203-4（專案記憶〈React+Next 改寫方向〉補儀表板卡 1 完成與下一步卡 2）——✅ 兩個都採用（2026-12-03；flutter-ui-compare v0.1.10、專案記憶已更新）。另：專案記憶〈React 顯示較好就不照 Flutter〉擴大到不限表格，是比對時使用者決定後寫入，非 Step 7 提議。
+
+儀表板卡 2 01～06（2026-12-03～08）——提議 S-20261208-1（flutter-ui-compare KNOWN-CAUSES 補 2 條：fl_chart 圖表的 Y 軸上限＝資料最大值、刻度間距照 `getEfficientInterval`、格線不在柱子上；Flutter `ChoiceChip` 實際寬＝chipWidth＋2）、S-20261208-2（專案記憶〈React+Next 改寫方向〉補儀表板卡 2 完成、下一步司機管理）——✅ 兩個都採用（2026-12-08；flutter-ui-compare v0.1.11、專案記憶已更新）。另：專案記憶〈React 顯示較好就不照 Flutter〉補「假粗體字寬不追平」是使用者 12-03 決定後寫入，非 Step 7 提議。
 
 ### 8.4 常見藉口表（5 張卡；requirements、stack-review、doc-update、doubt-check 四張表）
 
@@ -242,7 +248,7 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——本次無需�
 
 **判斷（2026-11-24，表滿 5 張）**：doubt-check「等最後 stack-review 再一起看」有 3 張（#1、#4、#5）做出，超過 2 張 → 表擋不住。使用者決定改成強制步驟：flutter-ui-compare v0.1.6 第 8 步「修正動到共用元件／全站樣式時 commit 前先跑 doubt-check」；doubt-check v0.3.3 常見藉口補「改動才幾行，先寫完再審」。沒有在 stack-review 加時機檢查（事後檢查擋不住；spec 審查 (e) 已會抓「複查後程式又改過」）。原條目「等最後 stack-review 再一起看」依條件應移除，**使用者決定保留**（與新增的「改動才幾行，先寫完再審」講的是不同情境）。其他條目 5 張都沒有人做出、也沒被引用。
 
-之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——沒有做出表上明列的行為：doubt-check 在寫程式前用草稿跑；stack-review 有 fetch（落後 origin/main 4 個 Flutter commit，長期 POC 分支不合併，照使用者指定範圍）；doc-update 手動驗證是使用者實測通過後才打勾。幫助中心＋客服 01～05（2026-11-25）——沒有做出表上明列的行為：stack-review 有 fetch（分支沒有上游，照使用者指定範圍 `999bc727..HEAD`）；doc-update 沒在瀏覽器點的外連項目保留未勾並寫原因。
+之後的卡記錄供參考：debounce 清空修正 01～03（2026-11-24）——沒有做出表上明列的行為：doubt-check 在寫程式前用草稿跑；stack-review 有 fetch（落後 origin/main 4 個 Flutter commit，長期 POC 分支不合併，照使用者指定範圍）；doc-update 手動驗證是使用者實測通過後才打勾。幫助中心＋客服 01～05（2026-11-25）——沒有做出表上明列的行為：stack-review 有 fetch（分支沒有上游，照使用者指定範圍 `999bc727..HEAD`）；doc-update 沒在瀏覽器點的外連項目保留未勾並寫原因。 司機列表卡 1 01～07（2026-12-08）——沒有做出表上明列的行為：stack-review 照指定範圍 `4d3b705a^..c0cb5a95`（長期 POC 分支不合 main），reviewer 的發現逐條對照原文分類（匯出失敗提示修、選單方向鍵接受、Drawer 快照交給卡 2）；doc-update 沒在 staging 點過的 4 項手動驗證保留未勾並寫原因。
 
 系統設定通知 01～06（2026-11-26）——交接紀錄只寫「先改共用元件才回報」（`FlutterTooltip` 加 `maxWidth` 是先改、doubt-check 才確認既有呼叫點等價），沒寫對應哪張表的哪一條，不判斷。
 
@@ -259,3 +265,5 @@ SSGS-14694 日期選擇器月份／年份 13 個月限制（2026-12-01）——�
 SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——沒有做出表上明列的行為：沒跑 stack-review／doubt-check（只加一個 toast）；doc-update 因任務文件已是 ✅ 照 Step 3 停止，後續文件同步與本列都是使用者指示；驗收項是使用者手動測試通過後才打勾；追蹤檔用 `find` 第一次就找到。另外，外部 review 建議的 toast key（`select_date_range_message`）文字是「預設為當月份的資訊」，跟這個情境不符，所以改成新增 key。
 
 儀表板卡 1 01～06（2026-12-03，React）——🟡 1 條近似：doubt-check「等最後 stack-review 再一起看」的變形——任務 1 的 `group-settings.ts` 複查定案後，任務 3（`2a55674f`）又在 `useBillingDate` 加了「目前公司不在清單裡直接查」的分支，沒有回頭複查，到 stack-review 的 spec 審查才指出（照 Flutter fallback，補註不改）。其餘沒有：stack-review 有 fetch（分支沒有上游、刻意不合 main，照範圍 `26db4835..947435df`），兩個審查分開列、每條發現對照程式核實（例：版型翻轉那條查到全站 `refetchOnWindowFocus: false` 而觸發不了）；doc-update 沒在 Chrome 實測的 5 項保留未勾並寫原因；追蹤檔用 `find` 第一次就找到。
+
+儀表板卡 2 01～06（2026-12-03～08，React）——沒有做出表上明列的行為：doubt-check 都在寫程式前用草稿跑，比對後的修正只動這次新增的圖表檔案（沒動共用元件，不用跑）；stack-review 照範圍 `af7d2fae..HEAD`（分支刻意不合 main），兩個審查分開列、每條核實（例：W2 讀 fl_chart 原始碼確認 0.75→0.5，Flutter 也會顯示小數）；doc-update 沒在 Chrome 驗的 2 項（圓餅圖 badge、頁內換公司）保留未勾並寫原因；追蹤檔 `find` 第一次就找到。
