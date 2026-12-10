@@ -163,6 +163,7 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter，`96d5dbac`
 儀表板卡 1 01～06（2026-12-03，React）——任務 1 有標記，照標記在 commit 前用實際 diff 跑 3 輪（第 1 輪另加 agy，第 2、3 輪使用者選只用 subagent）。每輪都找到要修的：換公司後結帳日跳 400 對話框、token 換掉但 store 沒換時永遠轉圈、A→B→A 拿到 B 的資料（加 `pinnedGroupId`）、`refetch()` 繞過 `enabled` 會送 `size: null` 讓後端不分頁撈全部訂單、只比清單標籤沒比成員。任務 3 後來又改到複查過的 `group-settings.ts`，沒回頭複查（見 8.4）。比對修正（05）改了共用 `SheetTitle` 行高，但只有儀表板在用，不用跑；stack-review 修正（06）的 `BlurBlock` 同樣只有儀表板在用。
 
 儀表板卡 2 01～06（2026-12-03～08，React）——任務 1、任務 4、D9 有標記，三個都照標記在寫程式前用草稿跑（任務 1、4 各 2 輪、D9 1 輪；跨模型使用者三次都跳過）。都找到要修的：任務 1——過期請求失敗會跳全域錯誤對話框（改傳 `signal`，有紅綠測試）、5 分鐘內切回舊條件先顯示舊快取（`gcTime: 0`）；任務 4——切換公司退回儀表板用 `router.replace` 會和頁面自己的回列表導頁互搶（改整頁 replace）、根路徑寫死；D9——判斷用點選當下的 pathname（等待途中換頁會判斷錯）、3 個舊測試假性通過。
+SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——任務 2 有標記，照標記在寫程式前用草稿跑 3 輪（第 2 輪加 agy），每輪都找到要修的（共用進行中的 Future 會讓付款、儲值後的刷新拿到舊餘額、請求卡住時之後全部卡住；合併層逾時不取消請求，舊值會覆蓋新值、info 與 scoreList 綁在一起讓設定頁卡 Loading、列舉寫入點會漏；合併層逾時放行舊值、請求數無上限），3 輪後交使用者決定（B→B'）。stack-review 的 spec 審查指出最後做法沒被複查過，使用者要求對已 commit 的做法再跑 3 輪（Claude×3＋agy×2）：找到登入請求沒有逾時會拖住所有刷新、`CoalescedLoader` 的 microtask 空窗（**只有 agy 抓到，前面 4 次 Claude 審查都沒抓到**）、草稿讓登入逾時退回不帶 token 會跳「retry」提示、`DioException` 範圍太寬；第 3 輪後使用者決定直接修、不跑第 4 輪，改完以模擬器回歸。
 
 ### 8.2 source-driven（5 張有新框架用法的卡）
 
@@ -195,6 +196,7 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03，Flutter）——不�
 儀表板卡 1 01～06（2026-12-03）——新用法：React 19 `inert` 屬性、antd 6 Modal 的 `title`＋`styles.header`（只有給 title 時 `role="dialog"` 才接 `aria-labelledby`）、`@rc-component/util` `useId` 在 `NODE_ENV=test` 固定回 `test-id`、CSS `::-webkit-scrollbar-track:vertical`。任務文件沒附出處；antd 兩點是測試失敗後讀 node_modules 原始碼（lock 6.6.8）確認。有真問題：直接給 Modal `aria-label` 不會轉到 dialog 上（測試抓到）；jsdom 沒有 `inert` 的 DOM property，只能斷言屬性。
 
 儀表板卡 2 01～06（2026-12-03～08）——新用法：recharts 3.11.3（`Pie` 的 `shape`、`Bar` 的 `activeBar`／`onMouseEnter`、`CartesianGrid` 的 `horizontalValues`／`verticalPoints`、`XAxis` `padding`）、TanStack Query `gcTime`／`signal` 取消語意。任務文件 D1 有附 recharts 官網；其餘讀 node_modules 原始碼確認（query-core `query.js` 的 revert 取消在 onError 前丟出、recharts `Pie.js` 事件掛在外層 g）。有真問題：recharts `onMouseEnter` 給的 `y` 不是柱頂（Chrome 實測七月柱給 76）、貼近上緣的 Y 軸刻度會被往下推；jsdom 不跑 recharts 動畫影格。另外 fl_chart 的刻度／格線演算法讀 pub cache 原始碼（0.69.2）照抄。
+SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——新用法：Dio 5.8 `BaseOptions.connectTimeout`／`receiveTimeout`、`DioExceptionType`；沒附官方出處（依套件參數名稱與 `flutter analyze` 通過）。沒有事先擋下真問題；`receiveTimeout` 算的是兩次收到資料的間隔、不是總時間，是 stack-review 與 doubt-check reviewer 指出、判為接受。
 
 ### 8.3 沉澱判斷（5 張卡）
 
@@ -229,6 +231,7 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——本次無需�
 儀表板卡 1 01～06（2026-12-03）——提議 S-20261203-3（flutter-ui-compare KNOWN-CAUSES：常駐捲軸那條補「垂直置中的內容整組偏移捲軸高的一半」；行高補實測表 15→21、16→23.3、20→29、22→31，`normal` 會多 2～3px）、S-20261203-4（專案記憶〈React+Next 改寫方向〉補儀表板卡 1 完成與下一步卡 2）——✅ 兩個都採用（2026-12-03；flutter-ui-compare v0.1.10、專案記憶已更新）。另：專案記憶〈React 顯示較好就不照 Flutter〉擴大到不限表格，是比對時使用者決定後寫入，非 Step 7 提議。
 
 儀表板卡 2 01～06（2026-12-03～08）——提議 S-20261208-1（flutter-ui-compare KNOWN-CAUSES 補 2 條：fl_chart 圖表的 Y 軸上限＝資料最大值、刻度間距照 `getEfficientInterval`、格線不在柱子上；Flutter `ChoiceChip` 實際寬＝chipWidth＋2）、S-20261208-2（專案記憶〈React+Next 改寫方向〉補儀表板卡 2 完成、下一步司機管理）——✅ 兩個都採用（2026-12-08；flutter-ui-compare v0.1.11、專案記憶已更新）。另：專案記憶〈React 顯示較好就不照 Flutter〉補「假粗體字寬不追平」是使用者 12-03 決定後寫入，非 Step 7 提議。
+SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——提議 S-20261209-1（跨專案記憶〈iOS Simulator UI 自動化〉補「Flutter debug 版用 Dart VM 送 PointerEvent」）、S-20261209-2（專案記憶：模擬器 hot restart 後停在登入頁＝生物辨識登入沒開，不是 bug）——✅ 兩個都採用（2026-12-09；跨專案記憶〈iOS Simulator UI 自動化〉已更新、專案記憶〈模擬器重啟停在登入頁〉已寫入）。
 
 ### 8.4 常見藉口表（5 張卡；requirements、stack-review、doc-update、doubt-check 四張表）
 
@@ -267,3 +270,4 @@ SSGS-14696 補：只點 1 個日期的提示（2026-12-03）——沒有做出�
 儀表板卡 1 01～06（2026-12-03，React）——🟡 1 條近似：doubt-check「等最後 stack-review 再一起看」的變形——任務 1 的 `group-settings.ts` 複查定案後，任務 3（`2a55674f`）又在 `useBillingDate` 加了「目前公司不在清單裡直接查」的分支，沒有回頭複查，到 stack-review 的 spec 審查才指出（照 Flutter fallback，補註不改）。其餘沒有：stack-review 有 fetch（分支沒有上游、刻意不合 main，照範圍 `26db4835..947435df`），兩個審查分開列、每條發現對照程式核實（例：版型翻轉那條查到全站 `refetchOnWindowFocus: false` 而觸發不了）；doc-update 沒在 Chrome 實測的 5 項保留未勾並寫原因；追蹤檔用 `find` 第一次就找到。
 
 儀表板卡 2 01～06（2026-12-03～08，React）——沒有做出表上明列的行為：doubt-check 都在寫程式前用草稿跑，比對後的修正只動這次新增的圖表檔案（沒動共用元件，不用跑）；stack-review 照範圍 `af7d2fae..HEAD`（分支刻意不合 main），兩個審查分開列、每條核實（例：W2 讀 fl_chart 原始碼確認 0.75→0.5，Flutter 也會顯示小數）；doc-update 沒在 Chrome 驗的 2 項（圓餅圖 badge、頁內換公司）保留未勾並寫原因；追蹤檔 `find` 第一次就找到。
+SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——🟡 1 條近似：doubt-check「等最後 stack-review 再一起看」的變形——草稿 3 輪後使用者定案 B'，B' 直接實作並 commit，到 stack-review 的 spec 審查才指出沒被複查，補跑 3 輪又找到 3 個要修的問題。其餘沒有：stack-review 有 fetch（沒有落後 origin/main）、兩個審查分開列、每條對照程式核實；doc-update 沒驗到的 3 項（切換付款方式、訪客、逾時與空頁）保留未勾並寫原因；追蹤檔第一次就找到。
