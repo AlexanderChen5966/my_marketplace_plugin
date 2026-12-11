@@ -311,7 +311,7 @@
   {
    "id": "doubt-check",
    "plugin": "dev",
-   "version": "0.3.2",
+   "version": "0.4.1",
    "kind": "skill",
    "step": "build",
    "cond": true,
@@ -340,7 +340,7 @@
   {
    "id": "flutter-ui-compare",
    "plugin": "dev-web",
-   "version": "0.1.1",
+   "version": "0.1.17",
    "kind": "skill",
    "step": "build",
    "cond": true,
@@ -363,7 +363,7 @@
   {
    "id": "stack-review",
    "plugin": "dev",
-   "version": "1.10.0",
+   "version": "1.10.1",
    "kind": "skill",
    "step": "review",
    "cond": false,
@@ -443,7 +443,7 @@
   {
    "id": "doc-update",
    "plugin": "dev",
-   "version": "1.4.0",
+   "version": "1.5.0",
    "kind": "skill",
    "step": "wrap",
    "cond": false,
