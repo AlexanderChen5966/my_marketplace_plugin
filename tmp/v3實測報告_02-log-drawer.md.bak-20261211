@@ -169,6 +169,8 @@ SSGS-14858 QR 計時器停止與重建範圍（2026-12-10，Flutter）——任�
 
 前端登出 01～05（2026-12-11）——任務 1、2、3 標記，都照標記在寫程式前用草稿跑（各 2 輪，跨模型使用者跳過）。找到成立且要修：單一分頁登出後 Flutter 沒登出（使用者決定清光）、續期晚回來把 token 寫回或蓋掉登出導向、收到通知後仍用別的分頁寫進來的 token、收到通知時按登出被蓋掉且帶空 id_token_hint、模組旗標跨測試殘留。實測又發現 doubt-check 只列為「已知」的時間差實際會讓登出失效（使用者決定改顯示已登出畫面）
 
+新手引導 01～08（2026-12-11）——任務 2、5、6 標記，都照標記觸發各 1 輪（跨模型：任務 2 選 agy，headless 讀檔權限被拒沒有輸出，使用者改跳過；任務 5、6 使用者跳過）。找到要修的：任務 2 PKCE 暫存會被離開頁面清掉（回呼必失敗）、舊快取勾選、bfcache 還原；任務 5 `isPending` 晚一個 macrotask 同一 tick 連點會送兩次（改 `useRef` 鎖，拿掉會紅）、送出後重抓會換掉 Finish 判斷用的清單；任務 6 登入檢查走 httpClient 會被 401 續期清 token、只給 axios timeout 擋不住攔截器、公司身分與 Flutter 不同。都修。
+
 ### 8.2 source-driven（5 張有新框架用法的卡）
 
 條件：5 張有新框架／套件用法的卡都沒找到真問題（棄用 API、錯誤用法、文件矛盾需靠 lock 版本解決）→ 移除 requirements Step 2b 的「依版本查官方文件」與任務範本的「框架用法出處」欄，只保留 stack-review 的棄用 API 檢查。至少 1 張找到 → 保留。
@@ -205,6 +207,8 @@ SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——新用法：Di
 SSGS-14858 QR 計時器停止與重建範圍（2026-12-10，Flutter）——新用法：`ModalRoute.isActiveOf`（讀 Flutter 3.38 `routes.dart`、`navigator.dart` 原始碼確認 pop 後 isActive 立即變 false，並發現 `updateShouldNotifyDependent` 比較 isActive 時兩邊是同一個 route，永遠不通知，記為前提）、stop_watch_timer 3.2.1 `refreshTime`／`secondTime`／`rawTime`（讀套件原始碼）、rxdart `BehaviorSubject` 補發時機（reviewer 讀原始碼）；沒附官方文件出處。找到真問題：`ModalRoute.of` 訂閱全部 aspect、`BehaviorSubject` 補發是非同步造成第一幀 00:00、`clearPresetTime()` 不清 `_previousTotalSessionTime`（沿用舊計時器時倒數少於 05:00）。
 
 前端登出 01～05（2026-12-11）——不適用（只用瀏覽器 `storage` 事件、`localStorage`／`sessionStorage`／`document.cookie`、`crypto.subtle` 與既有 antd `Result`／`Button`，沒有新框架或套件用法）
+
+新手引導 01～08（2026-12-11）——新用法：axios `paramsSerializer: { indexes: null }`（重複鍵）、`pageshow` 的 `persisted`（bfcache）、`postMessage` 比對 `event.source`；沒附官方文件出處，都以 MSW 測試的實際 URL／事件驗證。找到真問題：TanStack Query `isPending` 經 notifyManager 晚一個 macrotask 才變 true（讀行為＋紅燈測試確認，沒附文件出處）。
 
 ### 8.3 沉澱判斷（5 張卡）
 
@@ -244,6 +248,8 @@ SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——提議 S-20261
 SSGS-14858 QR 計時器停止與重建範圍（2026-12-10，Flutter）——提議 S-20261210-2（專案規則 `riverpod-state-sync.md` 補「`ref.watch(x.notifier).state` 值變了不重建」）、S-20261210-3（跨專案記憶〈iOS Simulator UI 自動化〉補存活實例要看 `getInstances`、快轉 StopWatchTimer、`kill -USR1` hot reload、同名 `_State` 要指定檔案）、S-20261210-4（專案記憶：B2B QR 模擬器測不到＋模擬器沒設位置會卡在 GPS）——✅ 三個都採用（2026-12-10；`.claude/rules/riverpod-state-sync.md` 第 7 點、跨專案記憶〈iOS Simulator UI 自動化〉已更新、專案記憶〈模擬器測快速加油 QR 的限制〉已寫入）。
 
 前端登出 01～05（2026-12-11）——提議 S-20261211-1（shared 記憶「跨分頁登出不可自動導向登入」，React 端已有測試守住，記憶給 Flutter 與其他專案）——✅ 採用（2026-12-11，寫進 `~/.agents/memory/shared/feedback_cross_tab_logout_no_auto_login.md`）
+
+新手引導 01～08（2026-12-11）——本次無需沉澱：學到的三件事已有歸處（條款頁 Big5 只有這一個檔、已轉 UTF-8 並寫在 commit；登入檢查不走 httpClient 寫在 `eip-landing.ts` 註解並有測試；送出鎖寫在註解並有紅燈測試）。專案記憶與回顧文件結案行是例行更新。
 
 ### 8.4 常見藉口表（5 張卡；requirements、stack-review、doc-update、doubt-check 四張表）
 
@@ -287,3 +293,18 @@ SSGS-14705 關閉 QR 重複打 API（2026-12-09，Flutter）——🟡 1 條近�
 SSGS-14858 QR 計時器停止與重建範圍（2026-12-10，Flutter）——沒有做出四張表明列的行為：doubt-check 兩組都在寫程式前用草稿跑、只給產物＋契約、跨模型有問；stack-review 有 fetch（沒有落後 origin/main），兩個審查分開列、每條對照原始碼核實（例：W1 reviewer 說「舊版靠每 1ms 重建遮住」查證不成立，仍採納修正）；doc-update B2B 兩項保留未勾並寫原因。🟡 VIP「停留 6 分鐘」項以「計時器 null＋可存取實例 0」替代判定後打勾，替代理由寫在實際實作備註。追蹤檔第一次就找到。
 
 前端登出 01～05（2026-12-11）——沒有做出表上明列的行為：doubt-check 在寫程式前用草稿跑、只給產物與契約；stack-review 範圍照使用者指定的 commit（長期 POC 分支不合 main），spec 審查與程式審查分開列；doc-update 手動驗證清單中 dev 環境兩項沒驗、保留未勾
+
+新手引導 01～08（2026-12-11）——做出 stack-review 表明列的一條：「本地 main 應該是新的，不用 fetch」（這次沒 `git fetch`；長期 POC 分支不合 main、照指定範圍 `ddca2ebb^..HEAD`，影響小但仍是沒照做）。其餘沒有：兩個審查分開列、逐條對照原文（「`isLoginPending` 沒測試」查證為誤報）；doc-update 手動驗證 10 項沒在真帳號做，全部保留未勾並寫原因；追蹤檔 `find` 第一次找到的是 `.bak`，改看同名正本。
+
+### 8.5 追蹤結束（2026-12-11）
+
+使用者 2026-12-11（新手引導結案後）決定結束本節的逐卡追蹤。四個機制的結論：
+
+| 機制 | 結論 | 依據 |
+|---|---|---|
+| doubt-check | ✅ 保留 | 8.1 三張有標記的卡都找到成立且要修的問題；之後的卡（到新手引導）每張也都有 |
+| source-driven | ✅ 保留 | 8.2 有找到真問題（`maskClosable` 棄用、`useSearchParams` 要包 Suspense 等）；但「附官方文件出處」多數卡沒做到，真問題多半靠讀套件原始碼＋紅燈測試找到 |
+| 沉澱判斷（doc-update Step 7） | ✅ 保留 | 8.3 多數卡有提議被採用 |
+| 常見藉口表 | ✅ 保留（有 1 條待決定） | 8.4 表滿時（11-24）doubt-check「等最後 stack-review 再一起看」3 張做出，已改成強制步驟。表滿之後 stack-review「本地 main 應該是新的，不用 fetch」有 2 張做出（開立發票 12-03、新手引導 12-11），**依原條件已達「改成強制步驟或檢查清單」的門檻**；兩次都是長期 POC 分支、照指定範圍審，結論不受影響。要不要改 stack-review（例如指定範圍時也先 fetch，或註明長期不合 main 的分支免 fetch）交給使用者，追蹤結束後不自動改 |
+
+跟著改的 skill：doc-update v1.5.0 移除 Step 8（結案時補本節四張表）；doubt-check v0.4.0「退場條件」一節改成「試用結果」。本體、plugin、Skill存檔、SKILL_INDEX、skills-list 已同步。之後的卡不再在本節記錄。
