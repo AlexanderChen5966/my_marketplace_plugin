@@ -151,15 +151,15 @@
 | 角色 | 資料夾 | 個人 plugin | 官方 plugin |
 |---|---|---|---|
 | 個人專案、創作與實驗（`maker`） | `~/Desktop/test/maker/`、`~/Desktop/Speckit Project`、`~/Desktop/Agentic RAG測試專案`、`~/Desktop/RAG測試專案原形`、`~/PycharmProjects` | 寫程式的資料夾加 `dev`；`maker` 包還沒做 | Pixelorama、Blender、Godot 是 MCP，不在 plugin 範圍 |
-| UI/UX 設計師（個人） | `~/Desktop/test/uiux/` | `design` 包還沒做 | `figma`、`example-skills` |
+| UI/UX 設計師（個人） | `~/Desktop/test/uiux/` | `design`（0.1.0，2026-11-13 已做、已啟用，還沒實際用過） | `figma`、`example-skills` |
 | 行銷策略 | `~/Desktop/test/marketing/` | `marketing` 包還沒做 | — |
 | 創新創業 | `~/Desktop/test/venture/`（每個點子一個子資料夾） | `venture` 包還沒做 | — |
-| 教授做研究、備課 | 還沒定 | 工具包（notebooklm）還沒裝 | — |
+| 教授做研究、備課 | `~/Desktop/紀錄文件資料夾` | `research`、`teaching`（0.1.0，2026-11-13 由 notebooklm 工具包做成 plugin、已啟用，還沒實際用過） | — |
 | plugin 測試 | `~/Desktop/開發流程升級_2026-11-09` | `core`、`dev`、`dev-app`、`dev-web`（現在就是這樣） | — |
 
-- `~/Desktop/test/` 的四個子資料夾還沒建。現有的 `test/reader.ebookservice.tw` 不動
+- `~/Desktop/test/` 的四個子資料夾：`uiux/` 已建（2026-12-14 確認，目前是空的），`maker/`、`marketing/`、`venture/` 還沒建。現有的 `test/reader.ebookservice.tw` 不動
 - 個人資料夾寫程式時加 `dev`（不加 `slc-*`），等於 App 工程師的「個人模式」：有開發流程、沒有公司規則
-- `design`、`marketing`、`maker`、`venture` 四包照第 3.5 節，等各自有實際任務時再做；在那之前這些資料夾只有 `core`
+- `design`、`marketing`、`maker`、`venture` 四包照第 3.5 節，等各自有實際任務時再做；在那之前這些資料夾只有 `core`。2026-12-14：`design`（還有 `research`、`teaching`）已在 2026-11-13 先做好，`marketing`、`maker`、`venture` 照原決定還沒做
 
 ### 4.4 其他 agent
 
