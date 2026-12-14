@@ -443,7 +443,7 @@
   {
    "id": "doc-update",
    "plugin": "dev",
-   "version": "1.5.0",
+   "version": "1.6.0",
    "kind": "skill",
    "step": "wrap",
    "cond": false,

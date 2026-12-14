@@ -1,8 +1,8 @@
 ---
 name: doc-update
 metadata:
-  version: 1.5.0
-description: Code review 通過後，自動將 docs/shared/ 任務文件狀態從「待實作」標記為「已完成」，並同步更新 CHANGELOG.md 與 docs/shared/readme.md 索引；最後做沉澱判斷，提議這次學到的東西要不要留、用哪種形式留（測試、專案規則、記憶、文件、公司知識），經使用者同意才寫入。觸發時機：/doc-update、code review 通過後、更新任務文件、mark as done、標記完成、功能實作完畢需要收尾文件時。只要使用者提到 code review 完成、功能上線、任務結束等情境，就應主動使用此 skill。
+  version: 1.6.0
+description: Code review 通過後，自動將 docs/shared/ 任務文件狀態從「待實作」標記為「已完成」，並同步更新 CHANGELOG.md 與 docs/shared/readme.md 索引；用 git 算工時、進度只寫進度總表與 CURRENT.md 兩處；最後做沉澱判斷，提議這次學到的東西要不要留、用哪種形式留（測試、專案規則、記憶、文件、公司知識），經使用者同意才寫入。觸發時機：/doc-update、code review 通過後、更新任務文件、mark as done、標記完成、功能實作完畢需要收尾文件時。只要使用者提到 code review 完成、功能上線、任務結束等情境，就應主動使用此 skill。
 ---
 
 # Doc Update
@@ -128,6 +128,28 @@ grep -l -E "待實作|進行中" docs/shared/*.md
 ```
 
 詳見 [references/readme-format.md](references/readme-format.md) 了解完整的 readme.md 目標格式。
+
+### Step 6b：工時與進度（git 自動算、只寫兩處）
+
+**1. 用 git 算工時**，不靠人記。範圍用這張卡的 commit 範圍（和 stack-review 用的同一個）；不知道就問使用者，非互動情境寫「未記錄（範圍不明）」：
+
+```bash
+git log <範圍> --reverse --format='%ad' --date=format:'%Y-%m-%d %H:%M'
+```
+
+寫成：`工時（git）：N 個工作天（MM-DD HH:MM～MM-DD HH:MM，M 個 commit）`，N＝有 commit 的不同日期數。
+
+- 這是從 commit 時間推的，**不是實際人天**：第一個 commit 之前的需求與調查算不到。一律標「（git）」，不換算成人天、不覆蓋人工記錄的數字
+- 只有 1 個 commit：寫 `工時（git）：1 個 commit（MM-DD HH:MM），無法算時長`
+
+**2. 進度只寫兩處**：
+
+| 寫哪裡 | 寫什麼 | 什麼時候 |
+|---|---|---|
+| 專案的進度總表（位置看專案規則或專案記憶；沒有就跳過） | 這張卡那一列：狀態、工時（git）、剩餘量 | 有總表才寫 |
+| `.handoff/CURRENT.md` | 下一步（含使用者口頭定的順序） | 有 `.handoff/` 才寫 |
+
+其他地方（結案行、評估文件、log.md、記憶）**不再寫進度**；評估文件只在估值改變時才改。沒有總表時，工時寫進任務文件的「實際實作備註」。
 
 ### Step 7：沉澱判斷（這次學到的東西要不要留、留在哪）
 
