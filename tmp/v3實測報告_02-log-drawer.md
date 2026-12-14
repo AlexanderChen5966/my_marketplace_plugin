@@ -311,9 +311,9 @@ SSGS-14858 QR 計時器停止與重建範圍（2026-12-10，Flutter）——沒�
 
 **後續檢討（2026-12-11，同日）**：遷移成效檢討後列了 8 條流程優化，使用者決定如下（清單與狀態也在 artifact〈本機開發流程〉v6 一節）：
 - 上線驗證關卡：不採用（這次是實驗性遷移，暫時不能 push）
-- 工時自動記錄（doc-update 結案用 git 首末 commit 時間）、進度只留兩處（回顧文件 8.4＋CURRENT.md）：放 artifact 當參考，待採納
+- 工時自動記錄（doc-update 結案用 git 首末 commit 時間）、進度只留兩處（回顧文件 8.4＋CURRENT.md）：放 artifact 當參考，待採納。✅ 2026-12-14 使用者採用 → doc-update 1.6.0 Step 6b（工時標「（git）」、不換算人天；進度只寫專案進度總表＋CURRENT.md），全域記憶〈記錄進度要更新交接檔〉與 b2b-manager〈進度總表〉同日改成兩處
 - 跨模型審查：保留在流程、先修 agy → doubt-check v0.4.1：唯讀白名單補 `sort`／`wc`／`uniq`／`tail`／`cut`／`tr`／`git diff|show|log`（上次失敗是 `find … | sort` 的 `sort` 被拒），同日用 `gemini-4-hydrogen-low` 實測通過（只測能跑，沒評估複查品質）
 - 畫面比對成本：flutter-ui-compare v0.1.17（先讀 KNOWN-CAUSES、只量這頁自己的部分、網頁較完整就接受）
 - 不可逆寫入用 mock 驗證：只寫 shared 記憶備忘，不進 requirements 範本
 - stack-review 一律先 fetch（即上表待決定那條）：使用者採用 → stack-review v1.10.1（給了範圍或長期不合 main 也先 fetch，摘要加 Base 行）
-- source-driven 改「附原始碼出處或紅燈測試」：使用者詢問好處，尚未決定
+- source-driven 改「附原始碼出處或紅燈測試」：使用者詢問好處，尚未決定。2026-12-14 使用者決定先不改（沒有實際優化的感覺）

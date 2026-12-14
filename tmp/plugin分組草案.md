@@ -3,6 +3,7 @@
 - 建立日期：2026-11-11
 - 對應：〈開發流程與MattPocock截長補短.md〉第 8 節第 3 項，並採用第 9.3 節「第 3、4 項合併設計」
 - 狀態：✅ 2026-11-11 已正式切換（第 16 節），切換後補測 8 項全部通過（第 12.6 節）。四包 `core`、`dev`、`dev-app`、`dev-web`（第 14 節）已依第 4 節寫進各資料夾；`~/.claude/skills` 的 symlink 已拿掉，Claude Code 只從 plugin 載入。plugin 仍可退回 symlink＋記憶（第 4.5 節、第 16 節的備份）。artifact 兩頁（流程版本頁 v4、流程地圖第 4 節）已更新到「已切換、補測全過」
+- **2026-12-14 現況（以這行為準）**：`core`、`dev`、`dev-app`、`dev-web` 已定版 1.0.0（2026-12-11，marketplace tag `v1.0.0`，經 b2b-manager Flutter→React 遷移 23 頁實戰驗收）；`design`、`research`、`teaching` 維持 0.1.0、還沒實戰。marketplace 2026-11-13 已搬到 `~/.agents/marketplace/`（Claude Code 載入來源），本資料夾是同一個 repo 的另一份 clone，用來寫 `tmp/` 報告。下面「收工紀錄」「明天接續」「下次接手」是 2026-11-11 當時的紀錄，都已處理或被這行取代。2026-12-14 使用者決定：source-driven 先不改成「附原始碼出處或紅燈測試」（沒有實際優化的感覺）；「工時自動記錄」「進度只留兩處」採用 → doc-update 1.6.0 Step 6b；slc 三包照舊在公司 repo 啟用（開發會用到）；stack-review 的 `ios.md`、`react-native.md` 保留擴充空間，沒有相關專案不另外補測
 - **2026-11-11 收工紀錄**：plugin 切換、補測 8 項、補測發現的修正都完成並已 push；推薦紀錄頁（列表＋匯出）處理完；明細頁另開卡、尚未開始
 - **明天（2026-11-12）接續**：
   1. workflow-bench v4 跑比對：`scripts/setup_run.sh SSGS-13687 v4 1` → `run.sh runs/SSGS-13687-v4-r1` → `analyze.py`（約 $5；結果補進〈workflow-bench試跑報告_SSGS-13687.md〉，與 v1～v3 比）
@@ -18,7 +19,7 @@
      - ✅ 2026-11-11 家目錄 `~/.claude/settings.local.json` 的 slc 三包已拿掉（權限設定保留）；`~` 與 `~/Desktop` 開 session 都只剩 core、telegram
   3. 改 skill 時：改本體（`~/.agents/skills/` 或 `~/.agents/claude-only/`）→ `scripts/sync-plugins.sh sync` → `check`；再照個人層記憶〈skill／MCP 變更要同步三處〉
   4. 效果不好：`scripts/switch-restore.sh ~/.claude/backups/plugin-switch-20261111-141317`，再開一個 session 確認 skill 清單；`link-skills.sh` 用 `~/.agents` 的 git 還原
-  5. 待使用者決定、不急：marketplace 先留在桌面（2026-11-11 使用者決定）；2026-11-11 已 commit 並 push 到主線：`~/.agents` main `5a0fa55`（不含另一個 session 改的 b2b-manager 專案記憶）、marketplace master `2b7293f`；`slc-system-map` 補 b2b-manager／b2b-backend 歸 PMS（使用者說先不開 MR）；第 11.1 節 slc 借鑒項目；workflow-bench v4 快照已建（2026-11-11，`versions/v4/`：v3 的 10 個開發 skill 換成目前本體，加 flutter-ui-compare；補測後的修正也已併入），**還沒跑比對**（每版跑一次 SSGS-13687，約 $5；使用者決定額度夠再跑，不然隔天）
+  5. 待使用者決定、不急：marketplace 先留在桌面（2026-11-11 使用者決定；2026-11-13 已搬到 `~/.agents/marketplace/`）；2026-11-11 已 commit 並 push 到主線：`~/.agents` main `5a0fa55`（不含另一個 session 改的 b2b-manager 專案記憶）、marketplace master `2b7293f`；`slc-system-map` 補 b2b-manager／b2b-backend 歸 PMS（使用者說先不開 MR）；第 11.1 節 slc 借鑒項目；workflow-bench v4 快照已建（2026-11-11，`versions/v4/`：v3 的 10 個開發 skill 換成目前本體，加 flutter-ui-compare；補測後的修正也已併入），**還沒跑比對**（每版跑一次 SSGS-13687，約 $5；使用者決定額度夠再跑，不然隔天）
 - 依據：2026-11-11 本機盤點 `~/.agents/skills`（15 個 skill）、`~/.claude/skills`、`~/.claude/agents`、`~/.claude/settings.json`、`~/GitLab/*/.claude`、`slc` marketplace 的目錄結構；`claude plugin install --help`
 - 使用者決定（2026-11-11）：
   - plugin 先做在本資料夾，驗證後再搬到正式位置
@@ -204,9 +205,9 @@ plugin 還在實驗。效果不好時，本機改回原本的做法：user 層 s
 
 ## 7. 待你決定
 
-1. **marketplace 名稱與正式位置**：驗證後搬到哪（建議 `~/.agents/marketplace/`，跟 skill 本體一起備份）
+1. **marketplace 名稱與正式位置**：驗證後搬到哪（建議 `~/.agents/marketplace/`，跟 skill 本體一起備份）。✅ 2026-11-13 已搬到 `~/.agents/marketplace/`
 2. **`dev-app`、`dev-web` 要不要第一步就做**：建議第二步。現在各只有 1 個 skill，其中並排比對還要新寫
-3. **`slc-core` 要不要從 user 層移到公司 repo 的專案層**：要做到非公司資料夾不載入公司知識就得移；建議 `core`、`dev` 穩定後再動
+3. **`slc-core` 要不要從 user 層移到公司 repo 的專案層**：要做到非公司資料夾不載入公司知識就得移；建議 `core`、`dev` 穩定後再動。✅ 2026-11-11 正式切換時已移（第 16 節）
 4. **`gopls-lsp`、`rust-analyzer-lsp` 要不要從 user 層拿掉**：沒有角色用到（角色分類草案第 7 節第 5 項；2026-11-11 決定：沒用到就不啟用，切換時拿掉）
 5. **第 4 節的資料夾對照**：請確認或修正
 6. **並排比對 skill 放 `dev-web` 是否同意**
@@ -426,16 +427,16 @@ plugin 還在實驗。效果不好時，本機改回原本的做法：user 層 s
 - **跨包引用**（依賴方向都是往下）：`requirements` 叫 `grilling`、`doc-update` 叫 `retro`（`dev`→`core`）；`figma-to-requirements` 交棒 `requirements`（`dev-app`→`dev`）。所以啟用 `dev` 一定要有 `core`（`core` 本來就是 user 層）
 - `MATTPOCOCK-SOURCE.md`、`LICENSE-mattpocock` 在 `core` 與 `dev` 各放一份（兩包都有 Matt 的 skill）
 - `plugin.json` 沒有宣告依賴欄位（沒查證 Claude Code 是否支援），依賴只寫在 marketplace 的 description 與本節
-- 2026-11-11 已補：stack-review v1.8.0 加 `ios.md`、`react-native.md`。清單放在 `dev` 包的 stack-review 裡（不是 `dev-app`）：stack-review 會自己偵測技術棧，清單要跟著它走。本體 `~/.agents/skills/`、`dev` 包、Skill存檔三份相同，兩份索引已更新。⬜ 還沒在實際專案跑過，併入第 12.6 節補測（iOS 個人專案、`tms-driver-app` 各一次）
+- 2026-11-11 已補：stack-review v1.8.0 加 `ios.md`、`react-native.md`。清單放在 `dev` 包的 stack-review 裡（不是 `dev-app`）：stack-review 會自己偵測技術棧，清單要跟著它走。本體 `~/.agents/skills/`、`dev` 包、Skill存檔三份相同，兩份索引已更新。⏸️ 還沒在實際專案跑過；2026-12-14 使用者決定保留擴充空間，等有 iOS／React Native 專案時再用，不另外補測
 
 ### 14.1 `dev-web` 的 flutter-ui-compare（2026-11-11）
 
 - 位置：`plugins/dev-web/skills/flutter-ui-compare/`，`SKILL.md`（8 步流程，每步有完成條件）＋`KNOWN-CAUSES.md`（12 種已知差異原因：症狀、原因、驗算、修法）
 - 來源：跨專案記憶〈reference_flutter_web_ui_compare〉與 b2b-manager〈react_migration_report_schedule_retrospective〉第 6.3、11.3、11.4 節；只收跨專案成立的做法，b2b-manager 專屬的數值（欄寬、staging 網址、localStorage key）沒有收
 - 已做：`claude plugin validate` 通過；本資料夾啟用後 session 載入 `dev-web:flutter-ui-compare`
-- ⬜ **還沒實際跑過**：要在 b2b-manager 拿一頁已遷移的畫面實跑一次（需要使用者的 Chrome），併入第 12.6 節補測
+- ✅ 已實跑：2026-11-11 補測（12.6.1）第一次跑；React 遷移期間每頁都用，2026-12-11 到 0.1.17、KNOWN-CAUSES 約 35 條
 - ✅ 2026-11-11 本體放在 `~/.agents/claude-only/skills/flutter-ui-compare/`（Claude 專屬，不放 `~/.agents/skills/`）；0.1.1 起已做「skill 變更同步三處」
-- ⬜ 記憶〈reference_flutter_web_ui_compare〉和這個 skill 內容重複；skill 實跑通過後，建議把記憶縮成一行指向 skill（要使用者同意才改）
+- ✅ 2026-12-14 使用者同意：記憶〈reference_flutter_web_ui_compare〉縮成指向 skill（其他 agent 照路徑讀 `~/.agents/claude-only/skills/flutter-ui-compare/`），只留 skill 沒收的兩條：兩個分頁要同帳號（比 token 的 `sub`）、後端回應結構以實際資料為準
 
 ---
 
@@ -492,7 +493,7 @@ plugin 還在實驗。效果不好時，本機改回原本的做法：user 層 s
   - 第 4.2 節的表照做；洗車機家族（`risenxicheji`、`iot-service`、`car-wash-kiosk`、`wash-car`）照 slc-system-map 歸 PMS：`dev`＋`slc-core`＋`slc-pms`
   - 其他 slc-dev repo（authserver、dw-*、lambda 類、car-wash-gateway、washordercleaner、carbonledger-assessment、slc-in-house 等）：`dev`＋`slc-core`
   - 非公司 repo（claude-pilot-suite、cognitive-hub、google-workspace-admin-project-workflow、ZeroSpec）、第 4.3 節的個人資料夾、`~/PycharmProjects` 每個子專案：`dev`
-  - 家目錄的 `~/.claude/settings.local.json` 原本就有 `slc-pms`／`slc-tms`／`slc-fms`，**這次沒動**（在 `~` 開 session 仍會載入，待決定）
+  - 家目錄的 `~/.claude/settings.local.json` 原本就有 `slc-pms`／`slc-tms`／`slc-fms`，**這次沒動**（在 `~` 開 session 仍會載入，待決定）。✅ 同日已拿掉：2026-12-14 查 `~/.claude/settings.local.json` 沒有 `enabledPlugins`；slc 三包由各公司 repo 的 `settings.local.json` 啟用（例：b2b-manager 有 `slc-core`、`slc-pms`），使用者決定照舊保留
 - 公司 repo 的 `settings.local.json` 都沒有出現在 git status；個人專案 `DownloadVideoPythonProject` 原本就把它放進版控，會多一行修改
 - 驗證（非互動 session，各跑 1 次）：b2b-manager 載入 17 個 skill＋`dev:code-reviewer`＋slc-core／slc-pms／figma／example-skills；個人資料夾與非公司 repo 只有 `core`＋`dev`、沒有 slc；`~` 只有 `core`（另有家目錄 local 的 slc 三包）；四處都**沒有不帶前綴的重複 skill**
 
